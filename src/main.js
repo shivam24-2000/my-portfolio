@@ -6,17 +6,38 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 
 // ── Theme toggle ────────────────────────────────────────────────────────────
 const themeBtn = document.getElementById('theme-toggle');
-themeBtn?.addEventListener('click', () => {
-  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  if (!prefersReducedMotion) {
-    root.classList.add('theme-transition');
-    clearTimeout(themeBtn._t);
-    themeBtn._t = setTimeout(() => root.classList.remove('theme-transition'), 400);
-  }
+const applyTheme = (next) => {
   root.setAttribute('data-theme', next);
   document.querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', next === 'dark' ? '#141517' : '#f5f4f0');
   try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
+};
+
+themeBtn?.addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  if (prefersReducedMotion) { applyTheme(next); return; }
+
+  // Preferred: the new theme spreads out in a circle from the toggle button.
+  if (document.startViewTransition) {
+    const r = themeBtn.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const vt = document.startViewTransition(() => applyTheme(next));
+    vt.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    }).catch(() => {});
+    return;
+  }
+
+  // Fallback: gentle cross-fade.
+  root.classList.add('theme-transition');
+  clearTimeout(themeBtn._t);
+  themeBtn._t = setTimeout(() => root.classList.remove('theme-transition'), 400);
+  applyTheme(next);
 });
 
 // ── Nav: border on scroll, mobile menu, active section ──────────────────────
@@ -58,10 +79,12 @@ function countUp(el) {
   const tick = (now) => {
     const p = Math.min((now - start) / duration, 1);
     const eased = 1 - Math.pow(1 - p, 3);
-    // For values like 99.95, count only the last stretch so it reads as "climbing to" the SLA.
-    const from = target > 50 ? target - 5 : 0;
+    // By default values like 99.95 count only the last stretch so they read as "climbing to" an SLA;
+    // data-from overrides the starting point. data-final sets the exact resting text.
+    const from = el.dataset.from !== undefined ? parseFloat(el.dataset.from) : (target > 50 ? target - 5 : 0);
     el.textContent = (from + (target - from) * eased).toFixed(decimals);
     if (p < 1) requestAnimationFrame(tick);
+    else if (el.dataset.final !== undefined) el.textContent = el.dataset.final;
   };
   requestAnimationFrame(tick);
 }
@@ -100,6 +123,17 @@ copyBtn?.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(email);
     showToast('Email copied to clipboard');
+    // Brief "copied" state: icon swaps to a check with a small pop.
+    const icon = copyBtn.querySelector('i');
+    if (icon) icon.className = 'fa-solid fa-check';
+    copyBtn.classList.remove('copied');
+    void copyBtn.offsetWidth; // restart the animation on repeat clicks
+    copyBtn.classList.add('copied');
+    clearTimeout(copyBtn._t);
+    copyBtn._t = setTimeout(() => {
+      copyBtn.classList.remove('copied');
+      if (icon) icon.className = 'fa-regular fa-copy';
+    }, 1800);
   } catch {
     window.location.href = `mailto:${email}`;
   }
@@ -113,17 +147,17 @@ if (year) year.textContent = String(new Date().getFullYear());
 // Motion & graphics layer (all decorative; skipped under reduced motion)
 // ════════════════════════════════════════════════════════════════════════════
 
-// ── Headline: split into words for a staggered build-in ─────────────────────
-const heroTitle = document.querySelector('.hero-title');
-if (heroTitle && !prefersReducedMotion) {
+// ── Headlines: split into words for a staggered build-in ────────────────────
+// The hero title animates on load; section titles animate when their header is revealed.
+function splitWords(el) {
   let i = 0;
-  const wrap = (node) => {
+  const wrap = () => {
     const span = document.createElement('span');
     span.className = 'w';
     span.style.setProperty('--i', String(i++));
     return span;
   };
-  [...heroTitle.childNodes].forEach((node) => {
+  [...el.childNodes].forEach((node) => {
     if (node.nodeType === Node.TEXT_NODE) {
       const frag = document.createDocumentFragment();
       node.textContent.split(/(\s+)/).forEach((part) => {
@@ -132,100 +166,14 @@ if (heroTitle && !prefersReducedMotion) {
         const w = wrap(); w.textContent = part; frag.appendChild(w);
       });
       node.replaceWith(frag);
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
+    } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== 'BR') {
       const w = wrap(); node.replaceWith(w); w.appendChild(node);
     }
   });
 }
-
-// ── Hero canvas: packets travelling along the background grid ───────────────
-function initHeroCanvas() {
-  const canvas = document.getElementById('hero-canvas');
-  const hero = document.querySelector('.hero');
-  if (!canvas || !hero || prefersReducedMotion) return;
-  const ctx = canvas.getContext('2d');
-  const GRID = 56;
-  let w = 0, h = 0, packets = [], visible = true, raf = 0;
-
-  const readAccent = () => getComputedStyle(root).getPropertyValue('--accent').trim() || '#7cc49e';
-  let accent = readAccent();
-  new MutationObserver(() => { accent = readAccent(); })
-    .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-
-  const hexToRgb = (hex) => {
-    const m = hex.replace('#', '').match(/.{2}/g);
-    return m ? m.map((x) => parseInt(x, 16)).join(',') : '94,227,154';
-  };
-
-  function spawn() {
-    const horizontal = Math.random() < 0.5;
-    const cols = Math.ceil(w / GRID), rows = Math.ceil(h / GRID);
-    const sign = () => (Math.random() < 0.5 ? 1 : -1);
-    return {
-      x: horizontal ? Math.random() * w : Math.floor(Math.random() * cols) * GRID,
-      y: horizontal ? Math.floor(Math.random() * rows) * GRID : Math.random() * h,
-      dx: horizontal ? sign() : 0,
-      dy: horizontal ? 0 : sign(),
-      speed: 0.5 + Math.random() * 1.1,
-      len: 40 + Math.random() * 70,
-      age: 0,
-      ttl: 260 + Math.random() * 420,
-    };
-  }
-
-  function resize() {
-    const rect = hero.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = rect.width; h = rect.height;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.max(8, Math.min(26, Math.round((w * h) / 45000)));
-    packets = Array.from({ length: count }, spawn);
-  }
-
-  function step(p) {
-    const px = p.x, py = p.y;
-    p.x += p.dx * p.speed; p.y += p.dy * p.speed; p.age++;
-    // At grid intersections, occasionally turn 90°
-    const crossedX = p.dx && Math.floor(px / GRID) !== Math.floor(p.x / GRID);
-    const crossedY = p.dy && Math.floor(py / GRID) !== Math.floor(p.y / GRID);
-    if ((crossedX || crossedY) && Math.random() < 0.18) {
-      p.x = Math.round(p.x / GRID) * GRID; p.y = Math.round(p.y / GRID) * GRID;
-      const s = Math.random() < 0.5 ? 1 : -1;
-      if (p.dx) { p.dy = s; p.dx = 0; } else { p.dx = s; p.dy = 0; }
-    }
-    const out = p.x < -120 || p.x > w + 120 || p.y < -120 || p.y > h + 120;
-    if (out || p.age > p.ttl) Object.assign(p, spawn());
-  }
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    const rgb = hexToRgb(accent);
-    for (const p of packets) {
-      step(p);
-      const fade = Math.min(1, p.age / 40, (p.ttl - p.age) / 40);
-      const tx = p.x - p.dx * p.len, ty = p.y - p.dy * p.len;
-      const g = ctx.createLinearGradient(tx, ty, p.x, p.y);
-      g.addColorStop(0, `rgba(${rgb},0)`);
-      g.addColorStop(1, `rgba(${rgb},${0.55 * fade})`);
-      ctx.strokeStyle = g; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
-      ctx.fillStyle = `rgba(${rgb},${0.9 * fade})`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
-    }
-    raf = requestAnimationFrame(draw);
-  }
-
-  const start = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw); };
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(hero);
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-  let resizeTimer;
-  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150); });
-  resize(); start();
+if (!prefersReducedMotion) {
+  document.querySelectorAll('.hero-title, .section-title').forEach(splitWords);
 }
-initHeroCanvas();
 
 // ── Marquee: duplicate each row once so the loop is seamless ────────────────
 document.querySelectorAll('.marquee-track').forEach((track) => {
@@ -242,15 +190,43 @@ if (prefersReducedMotion) {
   document.querySelectorAll('.arch-packets').forEach((g) => g.remove());
 }
 
-// ── Cursor spotlight on cards ───────────────────────────────────────────────
-if (window.matchMedia('(hover: hover)').matches) {
+// ── Pointer effects: card spotlight + tilt, magnetic buttons ────────────────
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const MAX_TILT = 3; // degrees
   document.querySelectorAll('.spot').forEach((card) => {
+    const tilt = !prefersReducedMotion && !card.classList.contains('project-featured');
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      card.style.setProperty('--mx', `${px}px`);
+      card.style.setProperty('--my', `${py}px`);
+      if (tilt) {
+        card.style.setProperty('--ry', `${((px / r.width) - 0.5) * 2 * MAX_TILT}deg`);
+        card.style.setProperty('--rx', `${(0.5 - (py / r.height)) * 2 * MAX_TILT}deg`);
+      }
     });
+    if (tilt) {
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    }
   });
+
+  if (!prefersReducedMotion) {
+    const PULL = 0.28; const MAX = 8; // px
+    document.querySelectorAll('.btn-primary, .btn-ghost.btn-lg, .icon-btn').forEach((btn) => {
+      btn.classList.add('magnetic');
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = Math.max(-MAX, Math.min(MAX, (e.clientX - (r.left + r.width / 2)) * PULL));
+        const dy = Math.max(-MAX, Math.min(MAX, (e.clientY - (r.top + r.height / 2)) * PULL));
+        btn.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
+      });
+      btn.addEventListener('pointerleave', () => { btn.style.translate = ''; });
+    });
+  }
 }
 
 // ── Scroll-linked: progress bar + timeline fill ─────────────────────────────

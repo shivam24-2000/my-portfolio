@@ -250,7 +250,7 @@
 
             <div class="case-side">
               <div class="big-stat">
-                <span class="big-num">~1<small>M</small></span>
+                <span class="big-num">~<span data-count="1" data-decimals="1" data-from="0" data-final="1">1</span><small>M</small></span>
                 <span class="big-label">requests / day</span>
               </div>
               <!-- Simple architecture diagram -->
@@ -303,8 +303,15 @@
             <h3 class="case-title">Speeding up the data layer</h3>
             <p class="case-body">Found slow paths in Oracle and fixed them at three levels: rewrote queries,
               restructured indexes and adjusted schemas. The fixes came from measured bottlenecks, not guesses.</p>
+            <div class="case-metric" aria-hidden="true">
+              <div class="case-metric-top">
+                <span>Retrieval time</span>
+                <span class="mono">before → after</span>
+              </div>
+              <div class="bar"><span class="bar-before"></span><span class="bar-after" style="--w: 40%"></span></div>
+            </div>
             <ul class="case-results">
-              <li><b>60%</b> faster data retrieval</li>
+              <li><b><span data-count="60" data-from="0">60</span>%</b> faster data retrieval</li>
             </ul>
           </article>
 
