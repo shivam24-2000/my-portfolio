@@ -16,6 +16,7 @@
 | **Headline build-in** | Hero and section titles rise in word by word, then an accent underline draws under the italic phrase |
 | **Case studies** | Problem → approach → result write-ups with animated SVG architecture diagrams; metrics count up and a before/after bar shows the retrieval-time drop |
 | **Experience timeline** | Timeline that fills as you scroll |
+| **Scroll progress bar** | Thin accent bar at the top of the viewport |
 | **Tech marquee** | Two seamless, opposite-direction scrolling rows of the stack |
 | **Card spotlight & tilt** | Cursor-following highlight on cards, plus a subtle 3D tilt toward the pointer |
 | **Magnetic buttons** | Primary and icon buttons lean slightly toward the cursor |
@@ -23,18 +24,6 @@
 | **Copy email** | One-click copy with a check-icon pop and a toast confirmation |
 | **Link previews** | 1200×630 Open Graph image for LinkedIn, Slack, WhatsApp and X |
 | **Accessible by default** | Semantic markup, keyboard-friendly nav; all motion disabled under `prefers-reduced-motion`, and pointer effects only on mouse/trackpad |
-
----|---|
-| **Light & dark themes** | Soft, low-contrast palettes (warm paper / charcoal) with a toggle, saved preference and a gentle cross-fade on switch |
-| **Impact panel** | Hero card styled like a production health dashboard, with KPIs that count up on scroll |
-| **Hero canvas** | Data "packets" travel along a faint background grid, tinted with the theme accent |
-| **Case studies** | Problem → approach → result write-ups with animated SVG architecture diagrams |
-| **Experience timeline** | Timeline that fills as you scroll |
-| **Tech marquee** | Two seamless, opposite-direction scrolling rows of the stack |
-| **Card spotlight** | Subtle cursor-following highlight on cards |
-| **Scroll progress bar** | Thin accent bar at the top of the viewport |
-| **Copy email** | One-click copy with a toast confirmation |
-| **Accessible by default** | Semantic markup, keyboard-friendly nav, and all motion disabled under `prefers-reduced-motion` |
 
 ---
 
