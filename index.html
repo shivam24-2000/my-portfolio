@@ -10,7 +10,7 @@
     content="Backend Software Engineer with 3+ years at Bank of America. Java, Spring Boot and microservices handling ~1M requests/day, owned end to end from system design to incident response. Open to Senior Backend roles." />
   <meta name="author" content="Shivam Singhal" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#f5f4f0" />
+  <meta name="theme-color" content="#f7f5f0" />
   <link rel="canonical" href="https://shivam-singhal.vercel.app/" />
 
   <meta property="og:type" content="website" />
@@ -44,17 +44,6 @@
   }
   </script>
 
-  <!-- Light by default; apply a saved choice before first paint to avoid a flash -->
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('theme');
-        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141517');
-      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
-    })();
-  </script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -85,10 +74,6 @@
       </nav>
 
       <div class="nav-actions">
-        <button class="icon-btn" id="theme-toggle" aria-label="Toggle color theme">
-          <i class="fa-solid fa-moon theme-icon-dark"></i>
-          <i class="fa-solid fa-sun theme-icon-light"></i>
-        </button>
         <a href="/resume.pdf?v=3" download="Shivam_Singhal_Resume.pdf" class="btn btn-primary btn-sm">
           <i class="fa-solid fa-arrow-down"></i> Resume
         </a>
@@ -210,6 +195,7 @@
     <!-- ───────────── Selected work (case studies) ───────────── -->
     <section class="section" id="work">
       <div class="container">
+        <span class="section-num" aria-hidden="true">01</span>
         <header class="section-head reveal">
           <span class="eyebrow">01 — Selected work</span>
           <h2 class="section-title">Problems I owned, <em>end to end.</em></h2>
@@ -344,6 +330,7 @@
     <!-- ───────────── How I operate (senior signals) ───────────── -->
     <section class="section section-alt" id="ownership">
       <div class="container">
+        <span class="section-num" aria-hidden="true">02</span>
         <header class="section-head reveal">
           <span class="eyebrow">02 — How I operate</span>
           <h2 class="section-title">Scope beyond <em>my own tickets.</em></h2>
@@ -381,6 +368,7 @@
     <!-- ───────────── Experience ───────────── -->
     <section class="section" id="experience">
       <div class="container">
+        <span class="section-num" aria-hidden="true">03</span>
         <header class="section-head reveal">
           <span class="eyebrow">03 — Experience</span>
           <h2 class="section-title">Where I've <em>shipped.</em></h2>
@@ -433,6 +421,7 @@
     <!-- ───────────── Projects ───────────── -->
     <section class="section section-alt" id="projects">
       <div class="container">
+        <span class="section-num" aria-hidden="true">04</span>
         <header class="section-head reveal">
           <span class="eyebrow">04 — Projects</span>
           <h2 class="section-title">Built for fun, <em>engineered for real.</em></h2>
@@ -582,6 +571,7 @@
     <!-- ───────────── Toolkit ───────────── -->
     <section class="section" id="toolkit">
       <div class="container">
+        <span class="section-num" aria-hidden="true">05</span>
         <header class="section-head reveal">
           <span class="eyebrow">05 — Toolkit</span>
           <h2 class="section-title">What I reach for.</h2>
@@ -680,6 +670,10 @@
   </main>
 
   <footer class="footer">
+    <div class="container footer-sign">
+      <p>Thanks for reading. <em>Let's build something that stays up.</em></p>
+      <a href="#top" class="to-top">Back to top <i class="fa-solid fa-arrow-up"></i></a>
+    </div>
     <div class="container footer-inner">
       <span>© <span id="year">2026</span> Shivam Singhal</span>
       <span class="mono">Hand-built with Vite · no frameworks, no tracking</span>

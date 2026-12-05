@@ -10,7 +10,8 @@
 
 | Feature | Description |
 |---|---|
-| **Light & dark themes** | Soft, low-contrast palettes (warm paper / charcoal); the new theme spreads out in a circle from the toggle (View Transitions API), with a cross-fade fallback |
+| **Warm light theme** | Ivory paper palette with a faint grain, soft warm shadows, a peach-and-sage wash behind the hero and one deep sage accent |
+| **Editorial details** | Oversized outlined serif section numerals, ruled eyebrows, paper-edge card highlights, fading hairline dividers, a slowly drifting hero wash and a serif footer sign-off |
 | **Impact panel** | Hero card styled like a production health dashboard, with KPIs that count up and before/after bars |
 | **Hero canvas** | Data "packets" travel along a faint background grid, tinted with the theme accent |
 | **Headline build-in** | Hero and section titles rise in word by word, then an accent underline draws under the italic phrase |
@@ -46,7 +47,7 @@
 | **Markup** | Semantic HTML5 |
 | **Styling** | Vanilla CSS with custom-property design tokens for theming |
 | **Interactivity** | Vanilla JavaScript (ES modules) — no frameworks |
-| **Graphics** | Canvas 2D (hero), inline SVG/SMIL (diagrams), View Transitions API (theme switch) |
+| **Graphics** | Canvas 2D (hero), inline SVG/SMIL (diagrams) |
 | **Fonts** | Geist, Geist Mono, Instrument Serif (Google Fonts) |
 | **Icons** | Font Awesome 6, Devicon |
 | **Build** | Vite |
@@ -63,8 +64,8 @@ my-portfolio/
 │   ├── og-image.png  # Social link preview card
 │   └── resume.pdf
 ├── src/
-│   ├── style.css     # Design tokens, light/dark themes, components, animations
-│   └── main.js       # Theme reveal, nav, reveal/count-ups, headline split, hero canvas, tilt, magnetic buttons
+│   ├── style.css     # Design tokens, theme, components, animations
+│   └── main.js       # Nav, reveal/count-ups, headline split, hero canvas, tilt, magnetic buttons
 ├── index.html        # Single-page entry point
 └── package.json
 ```

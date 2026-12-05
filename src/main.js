@@ -4,42 +4,6 @@ root.classList.add('js');
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// ── Theme toggle ────────────────────────────────────────────────────────────
-const themeBtn = document.getElementById('theme-toggle');
-const applyTheme = (next) => {
-  root.setAttribute('data-theme', next);
-  document.querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', next === 'dark' ? '#141517' : '#f5f4f0');
-  try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
-};
-
-themeBtn?.addEventListener('click', () => {
-  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-  if (prefersReducedMotion) { applyTheme(next); return; }
-
-  // Preferred: the new theme spreads out in a circle from the toggle button.
-  if (document.startViewTransition) {
-    const r = themeBtn.getBoundingClientRect();
-    const x = r.left + r.width / 2;
-    const y = r.top + r.height / 2;
-    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const vt = document.startViewTransition(() => applyTheme(next));
-    vt.ready.then(() => {
-      root.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
-      );
-    }).catch(() => {});
-    return;
-  }
-
-  // Fallback: gentle cross-fade.
-  root.classList.add('theme-transition');
-  clearTimeout(themeBtn._t);
-  themeBtn._t = setTimeout(() => root.classList.remove('theme-transition'), 400);
-  applyTheme(next);
-});
-
 // ── Nav: border on scroll, mobile menu, active section ──────────────────────
 const nav = document.getElementById('nav');
 const onScroll = () => nav?.classList.toggle('scrolled', window.scrollY > 8);
@@ -174,6 +138,92 @@ function splitWords(el) {
 if (!prefersReducedMotion) {
   document.querySelectorAll('.hero-title, .section-title').forEach(splitWords);
 }
+
+// ── Hero canvas: packets travelling along the background grid ───────────────
+function initHeroCanvas() {
+  const canvas = document.getElementById('hero-canvas');
+  const hero = document.querySelector('.hero');
+  if (!canvas || !hero || prefersReducedMotion) return;
+  const ctx = canvas.getContext('2d');
+  const GRID = 56;
+  let w = 0, h = 0, packets = [], visible = true, raf = 0;
+
+  const accent = getComputedStyle(root).getPropertyValue('--accent').trim() || '#2b7150';
+
+  const hexToRgb = (hex) => {
+    const m = hex.replace('#', '').match(/.{2}/g);
+    return m ? m.map((x) => parseInt(x, 16)).join(',') : '94,227,154';
+  };
+
+  function spawn() {
+    const horizontal = Math.random() < 0.5;
+    const cols = Math.ceil(w / GRID), rows = Math.ceil(h / GRID);
+    const sign = () => (Math.random() < 0.5 ? 1 : -1);
+    return {
+      x: horizontal ? Math.random() * w : Math.floor(Math.random() * cols) * GRID,
+      y: horizontal ? Math.floor(Math.random() * rows) * GRID : Math.random() * h,
+      dx: horizontal ? sign() : 0,
+      dy: horizontal ? 0 : sign(),
+      speed: 0.5 + Math.random() * 1.1,
+      len: 40 + Math.random() * 70,
+      age: 0,
+      ttl: 260 + Math.random() * 420,
+    };
+  }
+
+  function resize() {
+    const rect = hero.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = rect.width; h = rect.height;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.max(8, Math.min(26, Math.round((w * h) / 45000)));
+    packets = Array.from({ length: count }, spawn);
+  }
+
+  function step(p) {
+    const px = p.x, py = p.y;
+    p.x += p.dx * p.speed; p.y += p.dy * p.speed; p.age++;
+    // At grid intersections, occasionally turn 90°
+    const crossedX = p.dx && Math.floor(px / GRID) !== Math.floor(p.x / GRID);
+    const crossedY = p.dy && Math.floor(py / GRID) !== Math.floor(p.y / GRID);
+    if ((crossedX || crossedY) && Math.random() < 0.18) {
+      p.x = Math.round(p.x / GRID) * GRID; p.y = Math.round(p.y / GRID) * GRID;
+      const s = Math.random() < 0.5 ? 1 : -1;
+      if (p.dx) { p.dy = s; p.dx = 0; } else { p.dx = s; p.dy = 0; }
+    }
+    const out = p.x < -120 || p.x > w + 120 || p.y < -120 || p.y > h + 120;
+    if (out || p.age > p.ttl) Object.assign(p, spawn());
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    const rgb = hexToRgb(accent);
+    for (const p of packets) {
+      step(p);
+      const fade = Math.min(1, p.age / 40, (p.ttl - p.age) / 40);
+      const tx = p.x - p.dx * p.len, ty = p.y - p.dy * p.len;
+      const g = ctx.createLinearGradient(tx, ty, p.x, p.y);
+      g.addColorStop(0, `rgba(${rgb},0)`);
+      g.addColorStop(1, `rgba(${rgb},${0.55 * fade})`);
+      ctx.strokeStyle = g; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.fillStyle = `rgba(${rgb},${0.9 * fade})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    raf = requestAnimationFrame(draw);
+  }
+
+  const start = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw); };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? start() : stop(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  let resizeTimer;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resize, 150); });
+  resize(); start();
+}
+initHeroCanvas();
 
 // ── Marquee: duplicate each row once so the loop is seamless ────────────────
 document.querySelectorAll('.marquee-track').forEach((track) => {
