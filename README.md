@@ -13,14 +13,14 @@
 | **Warm light theme** | Ivory paper palette with a faint grain, soft warm shadows, a peach-and-sage wash behind the hero and one deep sage accent |
 | **Editorial details** | Oversized outlined serif section numerals, ruled eyebrows, paper-edge card highlights, fading hairline dividers, a slowly drifting hero wash and a serif footer sign-off |
 | **Impact panel** | Hero card styled like a production health dashboard, with KPIs that count up and before/after bars |
-| **Hero canvas** | Data "packets" travel along a faint background grid, tinted with the theme accent |
+| **Hero canvas** | Data "packets" travel along a faint background grid, tinted with the sage accent |
 | **Headline build-in** | Hero and section titles rise in word by word, then an accent underline draws under the italic phrase |
 | **Case studies** | Problem → approach → result write-ups with animated SVG architecture diagrams; metrics count up and a before/after bar shows the retrieval-time drop |
 | **Experience timeline** | Timeline that fills as you scroll |
 | **Scroll progress bar** | Thin accent bar at the top of the viewport |
 | **Tech marquee** | Two seamless, opposite-direction scrolling rows of the stack |
 | **Card spotlight & tilt** | Cursor-following highlight on cards, plus a subtle 3D tilt toward the pointer |
-| **Magnetic buttons** | Primary and icon buttons lean slightly toward the cursor |
+| **Magnetic buttons** | Primary and large outline buttons lean slightly toward the cursor |
 | **Recruiter at-a-glance** | Experience, notice period, location, work mode and work authorisation in the contact card |
 | **Copy email** | One-click copy with a check-icon pop and a toast confirmation |
 | **Link previews** | 1200×630 Open Graph image for LinkedIn, Slack, WhatsApp and X |
@@ -37,6 +37,7 @@
 5. **Projects** — ColdEmailAgent, NexCode AI, SmartCart
 6. **Toolkit** — Languages, frameworks, data, infra, practices
 7. **Contact** — At-a-glance facts, copy email, résumé and social links
+8. **Footer** — Serif sign-off and back-to-top link
 
 ---
 
@@ -45,7 +46,7 @@
 | Layer | Technology |
 |---|---|
 | **Markup** | Semantic HTML5 |
-| **Styling** | Vanilla CSS with custom-property design tokens for theming |
+| **Styling** | Vanilla CSS with custom-property design tokens; paper grain as an inline SVG noise filter |
 | **Interactivity** | Vanilla JavaScript (ES modules) — no frameworks |
 | **Graphics** | Canvas 2D (hero), inline SVG/SMIL (diagrams) |
 | **Fonts** | Geist, Geist Mono, Instrument Serif (Google Fonts) |
