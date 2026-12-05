@@ -15,7 +15,7 @@
 | **Impact panel** | Hero card styled like a production health dashboard, with KPIs that count up and before/after bars |
 | **Hero canvas** | Data "packets" travel along a faint background grid, tinted with the sage accent |
 | **Headline build-in** | Hero and section titles rise in word by word, then an accent underline draws under the italic phrase |
-| **Case studies** | Problem → approach → result write-ups with animated SVG architecture diagrams; metrics count up and a before/after bar shows the retrieval-time drop |
+| **Case studies** | Problem → approach → result write-ups with animated SVG architecture diagrams; the 60% figure counts up beside a before/after bar showing the retrieval-time drop |
 | **Experience timeline** | Timeline that fills as you scroll |
 | **Scroll progress bar** | Thin accent bar at the top of the viewport |
 | **Tech marquee** | Two seamless, opposite-direction scrolling rows of the stack |
