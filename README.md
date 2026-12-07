@@ -23,6 +23,7 @@
 | **Magnetic buttons** | Primary and large outline buttons lean slightly toward the cursor |
 | **Recruiter at-a-glance** | Experience, notice period, location, work mode and work authorisation in the contact card |
 | **Copy email** | One-click copy with a check-icon pop and a toast confirmation |
+| **Logo** | "Route S": an S drawn as a request path from a live node to a target node, on sage |
 | **Link previews** | 1200×630 Open Graph image for LinkedIn, Slack, WhatsApp and X |
 | **Accessible by default** | Semantic markup, keyboard-friendly nav; all motion disabled under `prefers-reduced-motion`, and pointer effects only on mouse/trackpad |
 
@@ -61,7 +62,9 @@
 ```
 my-portfolio/
 ├── public/
-│   ├── favicon.svg
+│   ├── favicon.svg   # Route-S logo (also the nav mark)
+│   ├── logo.svg      # Route-S logo
+│   ├── apple-touch-icon.png
 │   ├── og-image.png  # Social link preview card
 │   └── resume.pdf
 ├── src/
